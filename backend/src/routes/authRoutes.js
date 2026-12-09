@@ -59,9 +59,9 @@ router.post("/login", async (req, res)=>{
 
             return res.status(200).json({message:"succesfully logged in", token, 
                 user:{
-                    "id":1,
-                    "name":"krishna",
-                    "email":"krishna@gmail.com"
+                    "id":user.id,
+                    "name":user.name,
+                    "email":user.email
                 }
             });
         }
