@@ -1,163 +1,142 @@
-import { useState } from "react";
-import ReportSelector from "../components/dashboard/ReportSelector";
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+
+import ReportSelector from "../components/reports/ReportSelector";
 import Input from "../components/ui/Input";
 
 function Reports() {
   const [period, setPeriod] = useState("Daily");
+  const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
+
+  const [report, setReport] = useState({
+    readings: [],
+    stats: { min: null, max: null, average: null, count: 0 },
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function fetchReport() {
+    try {
+      setLoading(true);
+      setError("");
+
+      let endpoint = "/reading/reports/daily";
+
+      if (period === "Month-to-date") {
+        endpoint = "/reading/reports/month-to-date";
+      } else if (period === "Previous month") {
+        endpoint = "/reading/reports/previous-month";
+      }
+
+      const response = await api.get(endpoint, {
+        params: period === "Daily" ? { date } : {},
+      });
+
+      setReport(response.data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not load report.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchReport();
+  }, [period, date]);
 
   const stats = [
-    { label: "Total Readings", value: "24", unit: "readings" },
-    { label: "Minimum", value: "78", unit: "mg/dL" },
-    { label: "Maximum", value: "156", unit: "mg/dL" },
-    { label: "Average", value: "112.5", unit: "mg/dL" },
-  ];
-
-  const readings = [
-    {
-      date: "Dec 10, 2026",
-      fasting: 95,
-      breakfast: 125,
-      lunch: 145,
-      dinner: 85,
-    },
-    {
-      date: "Dec 09, 2026",
-      fasting: 102,
-      breakfast: 118,
-      lunch: 130,
-      dinner: 92,
-    },
-    {
-      date: "Dec 08, 2026",
-      fasting: 90,
-      breakfast: 110,
-      lunch: 120,
-      dinner: 98,
-    },
-    {
-      date: "Dec 07, 2026",
-      fasting: 88,
-      breakfast: 115,
-      lunch: 135,
-      dinner: 100,
-    },
-    {
-      date: "Dec 06, 2026",
-      fasting: 96,
-      breakfast: 122,
-      lunch: 128,
-      dinner: 94,
-    },
+    { label: "Minimum", value: report.stats.min ?? "--" },
+    { label: "Maximum", value: report.stats.max ?? "--" },
+    { label: "Average", value: report.stats.average ?? "--" },
+    { label: "Total Readings", value: report.stats.count ?? 0 },
   ];
 
   return (
-    <div className="flex flex-col gap-7">
-      {/* Header */}
+    <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Glucose Reports</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Review and analyze your glucose history.
+        <h1 className="text-3xl font-bold text-gray-900">Reports</h1>
+        <p className="text-gray-500 mt-1">
+          Review your glucose history and statistics.
         </p>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-        <h2 className="font-semibold text-gray-800 mb-4">Reporting Period</h2>
+      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col sm:flex-row gap-5 sm:items-end justify-between">
+        <ReportSelector value={period} onChange={setPeriod} />
 
-        <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-          <ReportSelector value={period} onChange={setPeriod} />
-
-          {period === "Daily" && (
-            <div className="w-full sm:w-64">
-              <Input label="Select Date" type="date" />
-            </div>
-          )}
-        </div>
+        {period === "Daily" && (
+          <div className="w-full sm:w-64">
+            <Input
+              label="Select Date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Summary */}
-      <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          Period Summary
-        </h2>
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          {stats.map((stat, index) => (
-            <div
-              key={stat.label}
-              className={`flex items-center justify-between px-5 py-4 ${
-                index !== stats.length - 1 ? "border-b border-gray-100" : ""
-              }`}
-            >
-              <span className="text-sm text-gray-600">{stat.label}</span>
+      {loading ? (
+        <p className="text-gray-500">Loading report...</p>
+      ) : (
+        <>
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-gray-200">
+              <h2 className="text-lg font-semibold">Period Summary</h2>
+            </div>
 
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-gray-900">
-                  {stat.value}
-                </span>
-                <span className="text-xs text-gray-400">{stat.unit}</span>
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-gray-100">
+              {stats.map((stat) => (
+                <div key={stat.label} className="p-5">
+                  <p className="text-sm text-gray-500">{stat.label}</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-2">
+                    {stat.value}
+                    {stat.label !== "Total Readings" && stat.value !== "--"
+                      ? " mg/dL"
+                      : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+            <h2 className="text-lg font-semibold mb-5">Reading History</h2>
+
+            {report.readings.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">
+                No readings found for this period.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-gray-500 border-b">
+                    <tr>
+                      <th className="py-3">Date</th>
+                      <th>Slot</th>
+                      <th>Glucose Level</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {report.readings.map((reading) => (
+                      <tr key={reading.id} className="border-b last:border-0">
+                        <td className="py-3">{reading.reading_date}</td>
+                        <td>{reading.slot}</td>
+                        <td className="font-medium">
+                          {reading.glucose_level} mg/dL
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Reading History */}
-      <div>
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Reading History
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Compare readings across different time slots.
-          </p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 text-gray-500">
-                <tr>
-                  <th className="px-5 py-4 font-medium">Date</th>
-                  <th className="px-5 py-4 font-medium">Fasting</th>
-                  <th className="px-5 py-4 font-medium">Breakfast</th>
-                  <th className="px-5 py-4 font-medium">Lunch</th>
-                  <th className="px-5 py-4 font-medium">Dinner</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {readings.map((reading) => (
-                  <tr
-                    key={reading.date}
-                    className="border-t border-gray-100 hover:bg-green-50/40 transition-colors"
-                  >
-                    <td className="px-5 py-4 font-medium text-gray-800 whitespace-nowrap">
-                      {reading.date}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {reading.fasting ?? "--"}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {reading.breakfast ?? "--"}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {reading.lunch ?? "--"}
-                    </td>
-                    <td className="px-5 py-4 text-gray-600">
-                      {reading.dinner ?? "--"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            )}
           </div>
-
-          <div className="border-t border-gray-100 px-5 py-3 text-xs text-gray-400">
-            All glucose values are measured in mg/dL.
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

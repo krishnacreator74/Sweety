@@ -7,7 +7,6 @@ import { ArrowRight } from "lucide-react";
 export function FlowButton({
   text = "Modern Button",
   className = "",
-  onClick,
   type = "button",
   disabled = false,
 }) {

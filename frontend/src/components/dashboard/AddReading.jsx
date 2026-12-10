@@ -23,28 +23,31 @@ function AddReading({ onSubmit, onCancel, reading }) {
         label="Reading Date"
         type="date"
         name="reading_date"
-        defaultValue={reading?.reading_date || ""}
+        defaultValue={reading?.reading_date?.slice(0, 10) || ""}
+        required
       />
 
       <Select
         label="Reading Slot"
+        name="slot"
         options={slots}
         defaultValue={reading?.slot || ""}
+        required
       />
 
       <Input
         label="Glucose Level (mg/dL)"
         type="number"
-        placeholder="e.g. 110"
         name="glucose_level"
-        defaultValue={reading?.glucose_level || ""}
+        placeholder="e.g. 110"
+        defaultValue={reading?.glucose_level ?? ""}
+        required
       />
 
       <div className="flex gap-3 justify-end">
-        <Button variant="secondary" onClick={onCancel}>
+        <Button type="button" variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
-
         <Button type="submit">
           {reading ? "Update Reading" : "Save Reading"}
         </Button>

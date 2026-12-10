@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../api/axios";
+
 import StatsGrid from "../components/dashboard/StatsGrid";
 import GlucoseChart from "../components/dashboard/GlucoseChart";
 import ReadingsTable from "../components/dashboard/ReadingsTable";
@@ -6,70 +8,133 @@ import AddReading from "../components/dashboard/AddReading";
 import Button from "../components/ui/Button";
 
 function Dashboard() {
+  const [readings, setReadings] = useState([]);
+  const [stats, setStats] = useState({
+    min: null,
+    max: null,
+    average: null,
+    count: 0,
+  });
+
   const [showForm, setShowForm] = useState(false);
+  const [editingReading, setEditingReading] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const stats = {
-    min: 85,
-    max: 145,
-    average: 112.5,
-    count: 4,
-  };
+  async function fetchDashboard() {
+    try {
+      setError("");
 
-  const readings = [
-    {
-      id: 1,
-      reading_date: "2026-12-10",
-      slot: "Morning fasting",
-      glucose_level: 95,
-    },
-    {
-      id: 2,
-      reading_date: "2026-12-10",
-      slot: "After breakfast",
-      glucose_level: 125,
-    },
-    {
-      id: 3,
-      reading_date: "2026-12-10",
-      slot: "After lunch",
-      glucose_level: 145,
-    },
-    {
-      id: 4,
-      reading_date: "2026-12-10",
-      slot: "After dinner",
-      glucose_level: 85,
-    },
-  ];
+      const [readingResponse, reportResponse] = await Promise.all([
+        api.get("/reading"),
+        api.get("/reading/reports/daily"),
+      ]);
 
-  function handleSubmit(e) {
+      setReadings(readingResponse.data.readings || readingResponse.data);
+      setStats(reportResponse.data.stats);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not load dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  async function handleSubmit(e) {
     e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const data = {
+      reading_date: formData.get("reading_date"),
+      slot: formData.get("slot"),
+      glucose_level: Number(formData.get("glucose_level")),
+    };
+
+    try {
+      if (editingReading) {
+        await api.put(`/reading/${editingReading.id}`, data);
+      } else {
+        await api.post("/reading", data);
+      }
+
+      setShowForm(false);
+      setEditingReading(null);
+      await fetchDashboard();
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not save reading.");
+    }
+  }
+
+  function handleEdit(reading) {
+    setEditingReading(reading);
+    setShowForm(true);
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm("Delete this reading?")) return;
+
+    try {
+      await api.delete(`/reading/${id}`);
+      await fetchDashboard();
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not delete reading.");
+    }
+  }
+
+  function handleCancel() {
     setShowForm(false);
+    setEditingReading(null);
+  }
+
+  if (loading) {
+    return <p className="text-gray-500">Loading dashboard...</p>;
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-8">
+      <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-sm text-gray-500">
-            Here's your glucose overview for today.
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-gray-500 mt-1">
+            Track and manage your glucose readings.
           </p>
         </div>
 
-        <Button onClick={() => setShowForm(true)}>+ Add Reading</Button>
+        {!showForm && (
+          <Button
+            onClick={() => {
+              setEditingReading(null);
+              setShowForm(true);
+            }}
+          >
+            Add Reading
+          </Button>
+        )}
       </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {showForm && (
         <AddReading
           onSubmit={handleSubmit}
-          onCancel={() => setShowForm(false)}
+          onCancel={handleCancel}
+          reading={editingReading}
         />
       )}
 
       <StatsGrid stats={stats} />
-      <GlucoseChart readings={readings} />
-      <ReadingsTable readings={readings} />
+
+      <GlucoseChart readings={readings.slice(0, 7)} />
+
+      <ReadingsTable
+        readings={readings}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }

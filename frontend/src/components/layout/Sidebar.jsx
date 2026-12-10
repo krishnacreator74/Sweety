@@ -103,7 +103,7 @@ function Sidebar({ user, onLogout }) {
 
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-800 truncate">
-                {user?.name || "Your account"}
+                {user?.name || "User"}
               </p>
               <p className="text-xs text-gray-500 truncate">
                 {user?.email || "Account details"}
