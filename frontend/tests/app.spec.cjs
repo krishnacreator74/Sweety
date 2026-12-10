@@ -1,5 +1,21 @@
 const { test, expect } = require("@playwright/test");
 
+test("landing page loads correctly", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByText("sweety.", { exact: true })).toBeVisible();
+
+  await expect(
+    page.getByRole("link", { name: "Start tracking" }),
+  ).toHaveAttribute("href", "/register");
+
+  await expect(
+    page.getByRole("link", { name: "Log in" }).first(),
+  ).toHaveAttribute("href", "/login");
+
+  await expect(page.getByText("Your overview")).toBeVisible();
+});
+
 test("complete user journey", async ({ page }) => {
   const email = `test${Date.now()}@example.com`;
   const password = "password123";
