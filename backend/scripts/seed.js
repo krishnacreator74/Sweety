@@ -1,9 +1,7 @@
 require("dotenv").config();
 
-const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
-
-const pool = new Pool();
+const pool = require("../src/config/db");
 
 async function seed() {
   const client = await pool.connect();
