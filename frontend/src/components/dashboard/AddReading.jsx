@@ -9,23 +9,35 @@ const slots = [
   "After dinner",
 ];
 
-function AddReading({ onSubmit, onCancel }) {
+function AddReading({ onSubmit, onCancel, reading }) {
   return (
     <form
       onSubmit={onSubmit}
       className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col gap-4"
     >
-      <h2 className="text-lg font-semibold">Add Glucose Reading</h2>
+      <h2 className="text-lg font-semibold">
+        {reading ? "Edit Reading" : "Add Glucose Reading"}
+      </h2>
 
-      <Input label="Reading Date" type="date" name="reading_date" />
+      <Input
+        label="Reading Date"
+        type="date"
+        name="reading_date"
+        defaultValue={reading?.reading_date || ""}
+      />
 
-      <Select label="Reading Slot" options={slots} />
+      <Select
+        label="Reading Slot"
+        options={slots}
+        defaultValue={reading?.slot || ""}
+      />
 
       <Input
         label="Glucose Level (mg/dL)"
         type="number"
         placeholder="e.g. 110"
         name="glucose_level"
+        defaultValue={reading?.glucose_level || ""}
       />
 
       <div className="flex gap-3 justify-end">
@@ -33,7 +45,9 @@ function AddReading({ onSubmit, onCancel }) {
           Cancel
         </Button>
 
-        <Button type="submit">Save Reading</Button>
+        <Button type="submit">
+          {reading ? "Update Reading" : "Save Reading"}
+        </Button>
       </div>
     </form>
   );
