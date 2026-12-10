@@ -30,12 +30,30 @@ A full-stack blood glucose tracking application built with **React, Node.js, Exp
 ### Reports and Visualization
 
 - **Daily Report:** Readings and statistics for a selected date.
-- **Month-to-date Report:** Statistics from the first day of the current month through the selected date.
+- **Month-to-date Report:** Statistics from the first day of the current month through the current date.
 - **Monthly Report:** Statistics for the previous complete calendar month.
 - Highest, lowest, average, and total reading count.
 - Average glucose rounded to one decimal place.
 - Empty states when no readings are available.
 - Glucose trend visualization using Recharts.
+
+## Screenshots
+
+### Landing Page
+
+![Sweety Landing Page](screenshots/landing.png)
+
+### Login Page
+
+![Sweety Login Page](screenshots/login.png)
+
+### Dashboard
+
+![Sweety Dashboard](screenshots/dashboard.png)
+
+### Reports
+
+![Sweety Reports](screenshots/reports.png)
 
 ## Tech Stack
 
@@ -57,6 +75,7 @@ A full-stack blood glucose tracking application built with **React, Node.js, Exp
 
 ```text
 Sweety/
+│
 ├── backend/
 │   ├── src/
 │   │   ├── config/
@@ -64,8 +83,10 @@ Sweety/
 │   │   ├── routes/
 │   │   ├── app.js
 │   │   └── server.js
+│   ├── scripts/
 │   ├── tests/
 │   ├── .env.example
+│   ├── jest.config.js
 │   └── package.json
 │
 ├── frontend/
@@ -74,12 +95,15 @@ Sweety/
 │   │   ├── components/
 │   │   ├── layouts/
 │   │   ├── pages/
-│   │   └── App.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
 │   ├── tests/
 │   ├── playwright.config.cjs
 │   └── package.json
 │
-└── README.md
+├── screenshots/
+├── README.md
+└── .gitignore
 ```
 
 ## Getting Started
@@ -95,7 +119,7 @@ Install the following before running the application:
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/krishnacreator74/Sweety.git
 cd Sweety
 ```
 
@@ -175,9 +199,32 @@ CREATE TABLE readings (
 );
 ```
 
+### 5. Seed the Database (Optional)
+
+Sweety includes a seed script that creates a demo user and sample glucose readings.
+
+From the backend directory, run:
+
+```bash
+npm run seed
+```
+
+This creates a demo account with sample readings for today and the previous day.
+
+**Demo Credentials:**
+
+| Field    | Value           |
+| -------- | --------------- |
+| Email    | demo@sweety.com |
+| Password | SweetyDemo123!  |
+
+You can use these credentials to log in and explore the dashboard and reports.
+
+The seed script can be run multiple times without creating duplicate readings.
+
 These database constraints provide an additional layer of validation and data integrity.
 
-### 5. Start the Backend
+### 6. Start the Backend
 
 From the `backend` directory:
 
@@ -197,7 +244,7 @@ Health check:
 http://localhost:5000/api/health
 ```
 
-### 6. Start the Frontend
+### 7. Start the Frontend
 
 Open another terminal:
 

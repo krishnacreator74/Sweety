@@ -22,7 +22,7 @@ function ReadingsTable({ readings = [], onEdit, onDelete }) {
             <tbody>
               {readings.map((reading) => (
                 <tr key={reading.id} className="border-b last:border-0">
-                  <td className="py-3">{reading.reading_date}</td>
+                  <td className="py-3">{reading.reading_date?.slice(0, 10)}</td>
                   <td>{reading.slot}</td>
                   <td>{reading.glucose_level} mg/dL</td>
                   <td className="text-right space-x-3">
