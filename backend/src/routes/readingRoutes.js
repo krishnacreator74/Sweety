@@ -28,11 +28,17 @@ router.post("/", async (req, res) => {
   if (!validSlots.includes(slot)) {
     return res.status(400).json({ message: "invalid slot" });
   }
-  const submitted_date = new Date(reading_date).getTime();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
-  if (isNaN(submitted_date) || submitted_date > today) {
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(reading_date) ||
+    Number.isNaN(Date.parse(reading_date)) ||
+    new Date(`${reading_date}T00:00:00Z`).toISOString().slice(0, 10) !==
+      reading_date ||
+    reading_date > todayString
+  ) {
     return res.status(400).json({ message: "invalid date" });
   }
 
